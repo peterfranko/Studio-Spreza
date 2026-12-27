@@ -1917,14 +1917,14 @@
     text-align: center;
     text-wrap: balance;
     font-size: 0;
-    margin: calc(var(--space-4) / -2) calc(var(--space-6) / -2);
+    margin: -0.75rem calc(var(--space-6) / -2);
   }
 
   .footer-links a {
     display: inline-block;
     font-size: var(--text-label);
     white-space: nowrap;
-    margin: calc(var(--space-4) / 2) calc(var(--space-6) / 2);
+    margin: 0.75rem calc(var(--space-6) / 2);
     position: relative;
     color: var(--color-text-muted);
     text-decoration: none;
@@ -1934,7 +1934,7 @@
   .footer-links a::after {
     content: '';
     position: absolute;
-    inset-block: -0.3rem;
+    inset-block: -0.75rem;
     inset-inline: 0;
   }
 
