@@ -59,7 +59,7 @@
         </a>
 
         <h1 class="legal-title">Kiwido Privacy Policy</h1>
-        <p class="legal-meta">Last updated November 1, 2026. Developer: Studio Spreza.</p>
+        <p class="legal-meta">Last updated January 1, 2027. Developer: Studio Spreza.</p>
 
         <p class="legal-lede">
           This policy explains how the Kiwido app handles information on your device and when it
@@ -107,17 +107,20 @@
           </li>
         </ul>
 
-        <h2>Optional location, for weather and place search</h2>
+        <h2>Optional location, for weather, place search and drive times</h2>
         <p>
           If you enable weather or use current location, the app may access your approximate or
-          precise location once you grant When In Use permission. Location is used for app
-          functionality. Studio Spreza does not sell your location.
+          precise location once you grant When In Use permission. Weather is the only feature that
+          asks for it. Once you allow it, the app also uses it to suggest places near you as you
+          search, and to show the drive time to an event. Location is used for app functionality.
+          Studio Spreza does not sell your location.
         </p>
         <p>
           Coordinates may be sent over the network for forecasts and place labels. Forecast requests
           go to Apple Weather through Apple's WeatherKit. When you use current location for weather,
-          the app also asks Apple Maps to turn those coordinates into a short place name. Both are
-          handled by Apple under Apple's privacy policy, not on servers operated by Studio Spreza.
+          the app also asks Apple Maps to turn those coordinates into a short place name. Nearby places
+          and drive times come from Apple Maps too. All of these are handled by Apple under Apple's
+          privacy policy, not on servers operated by Studio Spreza.
         </p>
 
         <h2>Network services</h2>
@@ -135,9 +138,15 @@
             when you use current location for weather.
           </li>
           <li>
-            <strong>Map search.</strong> When you search for a city, address, or point of interest,
-            the app uses Apple MapKit. Those queries are handled under Apple's terms and systems,
-            not on servers operated by Studio Spreza.
+            <strong>Maps.</strong> When you search for a city, address, or point of interest, and
+            when an event with a place shows its map and drive time, the app uses Apple MapKit. Those
+            requests are handled under Apple's terms and systems, not on servers operated by Studio
+            Spreza.
+          </li>
+          <li>
+            <strong>Directions.</strong> When you tap an event's place, Kiwido opens it in the maps
+            app you chose: Apple Maps unless you change it. That app handles the place under its own
+            privacy policy.
           </li>
           <li>
             <strong>Holiday information.</strong> Wikimedia and Wikipedia APIs over HTTPS, to load
@@ -181,8 +190,8 @@
         <ul>
           <li>
             <strong>Calendar and Reminders.</strong> Grant or revoke access in Settings, under
-            Privacy and Security. The app requires this access for its core week board, so revoking
-            it stops the app from working.
+            Privacy and Security. The week board needs Calendar, so revoking that stops the app from
+            working. Reminders is optional.
           </li>
           <li>
             <strong>Location.</strong> Grant or revoke in Settings. You can search for a city
