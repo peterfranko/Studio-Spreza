@@ -1175,7 +1175,6 @@
     min-inline-size: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gallery-edge-inset);
 
     padding-block-end: 4.5rem;
@@ -1196,6 +1195,10 @@
     outline: 2px solid var(--color-focus-ring);
     outline-offset: -3px;
     border-radius: var(--radius-xs);
+  }
+
+  .work-gallery.is-snapping {
+    scroll-snap-type: x mandatory;
   }
 
   .work-gallery.is-railing {
@@ -1964,6 +1967,7 @@
   }
 
   .legal {
+    overflow-wrap: break-word;
     max-width: var(--layout-measure);
     padding-block: var(--space-section-lg);
   }

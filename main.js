@@ -199,8 +199,13 @@
     var thumbWidth = 0;
     var travel = 0;
 
+    var settled = document.readyState === "complete";
+
     function sync() {
       var overflow = gallery.scrollWidth - gallery.clientWidth;
+
+      /* Never while everything fits: then every frame is at 0 and Safari keeps any one of them. */
+      gallery.classList.toggle("is-snapping", settled && overflow > 1);
 
       /* Nothing to scroll: a rail that cannot move is a control that lies. */
       if (overflow <= 1) {
@@ -222,6 +227,13 @@
         "--rail-thumb-offset",
         (travel * clamp(gallery.scrollLeft / overflow, 0, 1)).toFixed(1) + "px"
       );
+    }
+
+    function settle() {
+      if (!settled) {
+        settled = true;
+        sync();
+      }
     }
 
     var railFrame = 0;
@@ -294,7 +306,11 @@
 
     galleries.forEach(function (each) {
       each.addEventListener("scroll", requestSync, { passive: true });
+      ["pointerdown", "wheel", "keydown"].forEach(function (name) {
+        each.addEventListener(name, settle, { passive: true });
+      });
     });
+    window.addEventListener("load", settle);
     window.addEventListener("resize", requestSync);
     sync();
 

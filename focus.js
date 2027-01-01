@@ -28,6 +28,7 @@
   var TALL = [[0.2, 0.18, 0.2, 0.18], [0.8, 0.17, 0.84, 0.165], [0.17, 0.79, 0.2, 0.87], [0.8, 0.8, 0.88, 0.86], [0.5, 0.155, 0.13, 0.165], [0.57, 0.9, 0.8, 0.86], [0.44, 0.86, 0.2, 0.86]];
   var W = 0, H = 0, V = 0, S = 0, R = 0, YA = 0, FX = 0, FY = 0, low = 0, headH = 0, footH = 0, from = null, D = {}, L = {};
   var mx = 0, my = 0, tx = 0, ty = 0, spin = 0, wind = 0, blown = false, drawn = 0, p = 0, was = null, cut = true, tall = false;
+  var head = $(".fx-head", focus), badge = focus.lastElementChild, sub = $(".hero-subtitle", hero), deep = 0, half = 0, crowded = "", seen = -1, aim = -1, moved = 0, rush = 0;
 
   /* ---- Scroll: every scene is a stop ----
      The picture stays locked to the scroll. When a scroll ends between two pinned scenes the page
@@ -89,7 +90,15 @@
     });
     sky.style.setProperty("--s", S.toFixed(1) + "px");
     a.style.setProperty("--ty", (FY + S / 2 + H * 0.05).toFixed(1) + "px");
-    low = tall ? FY + S / 2 + H * 0.05 + Math.max.apply(null, lines.map(function (l) { return l.el.offsetHeight; }).concat(0)) : 0;
+    low = FY + S / 2 + H * 0.05 + Math.max.apply(null, lines.map(function (l) { return l.el.offsetHeight; }).concat(0));
+    deep = Math.max(low, badge.offsetTop + badge.offsetHeight, sub.getBoundingClientRect().bottom - s.top); /* how far down any scene's words reach */
+    if (!tall) { /* a wide window's icons wait beside the words as well as below: where the widest and the lowest of them end */
+      low = half = 0;
+      lines.forEach(function (l) {
+        var say = $(".fx-say", l.el), r = document.createRange(); r.selectNodeContents(say);
+        half = Math.max(half, r.getBoundingClientRect().width / 2); low = Math.max(low, FY + S / 2 + H * 0.05 + say.offsetTop + say.offsetHeight);
+      });
+    }
   }
   function ink() { /* one colour wheel runs through all three letters, centred where the petals turn */
     if (live) { R = Math.min((innerHeight - headH - footH) * 0.92, W * 0.95) / 3.44; [end, sky].forEach(function (el) { el.style.setProperty("--hey", (R * 1.06).toFixed(1) + "px"); }); }
@@ -100,8 +109,17 @@
   }
   function render(now) {
     var y = layoutTop() - a.offsetTop, t = now / 1000, dt = Math.min(0.05, Math.max(0, now - drawn) / 1000);
-    var raw = Math.max(-1, Math.min(END, (y - YA) / (STEP * H) - 1)), pos = held === null ? seeB(cut || p > 0.97 ? raw : -1, now, raw > LAST ? 1.8 : 0) : held;
-    p = held === null ? seeA(pos > -0.97 ? 1 : clamp(y / YA), now) : 1; cut = false;
+    var raw = Math.max(-1, Math.min(END, (y - YA) / (STEP * H) - 1)), soft = false;
+    if (Math.abs(raw - aim) > 0.01) moved = now; aim = raw;
+    /* Further than one gesture goes (the End key, the scrollbar, a tap on an iPhone's clock): soften and refocus there, as leap() does,
+       instead of replaying every scene on the way. A scrollbar still on the move after half a second carries the scenes with it. */
+    if (!rush && !cut && !glide && held === null && Math.abs(raw - seen) > 1.6) { rush = now; root.classList.add("fx-leap"); }
+    if (rush) {
+      soft = now - rush < 180 || (now - moved < 50 && now - rush < 500);
+      if (!soft) { cut = true; root.classList.remove("fx-leap"); if (now - moved > 150) rush = 0; }
+    }
+    var pos = held !== null ? held : soft ? seen : seeB(cut || p > 0.97 ? raw : -1, now, raw > LAST ? 1.8 : 0);
+    p = held !== null ? 1 : soft ? p : seeA(pos > -0.97 ? 1 : clamp(y / YA), now); cut = false; seen = pos;
     var whole = Math.min(LAST, Math.floor(pos)), q = whole === LAST ? LAST : whole + ease(pos - whole);
 
     /* The newest app comes into focus out of the hero. Once the wordmark is written its icon waits at the bottom edge, soft and
@@ -147,9 +165,11 @@
       var u = Math.min(o.live ? 2 : 1, q - o.at), far = Math.max(0, -u), x, y, k, alpha, hold = 0, mine = o.at + (o.live ? 1 : 0) === LAST;
       if (u <= 0) {
         var back = o.slot ? Math.sqrt(span(far, 1, o.slot + 1)) : 0, come = ease(clamp(1 - far));
-        x = mix(mix(o.pos[2], o.pos[0], back) * W, FX, come); k = 1 / (1 + room * Math.pow(far, fall));
-        var r = S * k / 2, hang = mix(o.pos[3], o.pos[1], back) * V;
-        y = mix(o.pos[3] > 0.5 ? Math.min(Math.max(hang, low + r + 10), V - r * 1.12 - 6) : Math.max(hang, 60 + r), FY, come);
+        k = 1 / (1 + room * Math.pow(far, fall));
+        var r = S * k / 2, away = mix(o.pos[2], o.pos[0], back) * W, hang = mix(o.pos[3], o.pos[1], back) * V;
+        var near = tall ? 1 : span(half + r + 16 - Math.abs(away - FX), 0, 16); /* one that stands under the words keeps below them. One out to the side hangs where it likes. */
+        x = mix(away, FX, come);
+        y = mix(o.pos[3] > 0.5 ? Math.min(mix(hang, Math.max(hang, low + r + (tall ? 10 : 16)), near), V - r * 1.12 - 6) : Math.max(hang, 60 + r), FY, come);
         alpha = ease(span(q, 0, 0.8)) * (1 - showing) * (o.live ? 1 : ease(span(q, TITLE - 0.9 + o.slot * 0.03, TITLE - 0.3 + o.slot * 0.03)));
         y += (1 - alpha) * H * 0.1;
       } else if (o.live) { /* its screens come up: the icon steps aside to head them, then leaves with them */
@@ -198,15 +218,20 @@
     var on = live, w = W, h = H, y = layoutTop(), n = under(y), hi = stops[n + 1];
     var place = on && stops.length ? n + (hi ? (y - stops[n]) / (hi - stops[n]) : 0) : null;
     /* Safari can run this before focus.css lands. Unmeasured, every scene sits at 0, and the page would then open on its last one. */
-    live = !(reduce.matches || forced || probe.offsetHeight < 480); /* the probe and not innerHeight, which shrinks in a zoom */
+    var top = window.scrollY, size = [root.clientWidth, probe.offsetHeight, head.offsetHeight].join();
+    live = !(reduce.matches || forced || probe.offsetHeight < 480 || size === crowded); /* the probe and not innerHeight, which shrinks in a zoom */
     root.classList.toggle("fx-live", live);
+    if (live) measure();
+    if (live && deep > H - 8) { /* enlarged text outgrew a scene, and a pinned scene cannot be scrolled: the page lies flat */
+      crowded = size; live = false; on = true; root.classList.remove("fx-live"); if (window.scrollY !== top) jump(top);
+    }
     if (!live) {
       if (on) $$("[style]", focus).concat(stage).forEach(function (el) { ["--k", "--ko", "--out", "--o", "--keep", "--dtx", "--dty", "--dts"].forEach(function (v) { el.style.removeProperty(v); }); });
       orbs.forEach(function (o) { [o.el, o.pic].forEach(function (el) { ["transform", "opacity", "visibility", "zIndex"].forEach(function (v) { el.style[v] = ""; }); }); });
       names.forEach(function (n) { n.el.style.transform = n.el.style.opacity = ""; }); lines.forEach(function (l) { l.el.style.removeProperty("--dash"); });
       hero.classList.remove("fx-idle"); end.style.removeProperty("--hey"); return ink();
     }
-    measure(); ink(); was = null;
+    ink(); was = null;
     if (place !== null && (W !== w || H !== h)) { /* a resize or a turn of the phone keeps the scene */
       n = Math.min(stops.length - 1, Math.floor(place)); hi = stops[n + 1]; glide = null; cut = true;
       jump(stops[n] + (hi ? (place - n) * (hi - stops[n]) : 0));
@@ -302,11 +327,13 @@
   });
   function arrive() { var y = stopOf(location.hash.slice(1)); if (live && y !== null) { glide = null; cut = true; jump(y); } }
   window.addEventListener("hashchange", arrive);
-  window.addEventListener("load", function () { layout(); arrive(); });
+  function afresh() { crowded = ""; layout(); }
+  window.addEventListener("load", function () { afresh(); arrive(); });
   window.addEventListener("resize", layout);
   reduce.addEventListener("change", layout);
   layout();
-  if (document.fonts) document.fonts.ready.then(layout);
+  if (document.fonts) document.fonts.ready.then(afresh);
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(head); /* Safari's text-only zoom resizes the words and not the window */
   (function loop(now) {
     now = now || performance.now();
     if (touch) root.classList.toggle("fx-snap", live && !glide && held === null && !zoomed());
@@ -316,6 +343,6 @@
   window.__fx = {
     hold: function (k) { held = k; glide = null; if (k !== null) jump(toStop(k)); V = Math.max(H, innerHeight); draw(performance.now()); },
     draw: draw, go: go, LAST: LAST, END: END,
-    state: function () { return { y: Math.round(window.scrollY), stops: stops.map(Math.round), glide: !!glide, max: root.scrollHeight - innerHeight, R: R, head: headH, foot: footH }; }
+    state: function () { return { y: Math.round(window.scrollY), stops: stops.map(Math.round), glide: !!glide, room: Math.round(H - deep), max: root.scrollHeight - innerHeight, R: R, head: headH, foot: footH }; }
   };
 })();

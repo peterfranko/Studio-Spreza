@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="There is nothing at this address. Studio Spreza is one click away." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f0e8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141210" />
+    <meta property="og:title" content="Page not found · Studio Spreza" />
+    <meta property="og:description" content="There is nothing at this address. Studio Spreza is one click away." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://www.studiospreza.com/og-image.png?v=5ba319c3" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Studio Spreza, hand-lettered in brush strokes." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.studiospreza.com/og-image.png?v=5ba319c3" />
+    <meta name="twitter:image:alt" content="Studio Spreza, hand-lettered in brush strokes." />
+    <meta name="twitter:title" content="Page not found · Studio Spreza" />
+    <meta name="twitter:description" content="There is nothing at this address. Studio Spreza is one click away." />
+    <title>Page not found · Studio Spreza</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/assets/fonts/geist-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script>
+      /* Applies a saved theme before first paint. Inline and synchronous on purpose:
+         anything deferred lets the wrong scheme flash. Mirrored on every page so the
+         choice carries across the site, including the policies, which load no main.js. */
+      (function () {
+        try {
+          var saved = localStorage.getItem('spreza-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (error) {
+          /* Private mode, or storage disabled: fall through to the system scheme. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      /* GitHub Pages serves this page for any address that leads nowhere, at any depth, so every path
+         in it starts from the root. It is the home page's closing scene, puzzled: no script. */
+      body { min-block-size: 100svh; display: flex; flex-direction: column; }
+      .lost { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0.75rem var(--space-gutter-x) 1.5rem; text-align: center; overflow: clip; }
+      .lost-mark { padding: 0.75rem; line-height: 0; }
+      .lost-mark .brand-mark { inline-size: 3.25rem; }
+      .lost-wheel { --r: min(27vw, 15.5svh, 10.5rem); position: relative; isolation: isolate; margin-block: auto; display: grid; place-content: center; inline-size: calc(var(--r) * 3.5); aspect-ratio: 1; }
+      .lost-petals { position: absolute; inset: 0; animation: petals-turn 90s linear infinite; }
+      .lost-petals i {
+        position: absolute; left: 50%; top: 50%; inline-size: calc(var(--r) * 1.7); aspect-ratio: 1; margin: calc(var(--r) * -0.85) 0 0 calc(var(--r) * -0.85); border-radius: 50%; opacity: 0.8; mix-blend-mode: multiply;
+        transform: rotate(calc(var(--i) * 45deg)) translateY(calc(var(--r) * -1));
+        background: radial-gradient(closest-side, var(--tint) 22%, color-mix(in oklab, var(--tint) 87%, transparent) 40%, color-mix(in oklab, var(--tint) 58%, transparent) 58%, color-mix(in oklab, var(--tint) 24%, transparent) 77%, color-mix(in oklab, var(--tint) 6%, transparent) 91%, transparent);
+      }
+      html[data-theme='dark'] .lost-petals i { mix-blend-mode: screen; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme]) .lost-petals i { mix-blend-mode: screen; } }
+      .lost-wheel::after { content: ''; position: absolute; inset: 14%; z-index: 1; background: radial-gradient(closest-side, color-mix(in oklab, var(--color-surface-base) 90%, transparent), color-mix(in oklab, var(--color-surface-base) 62%, transparent) 48%, transparent); }
+      .lost-word { position: relative; z-index: 2; margin: 0; font-size: calc(var(--r) * 1.06); font-weight: 500; line-height: 0.8; letter-spacing: -0.055em; animation: lost-tilt 1.4s cubic-bezier(0.35, 0.1, 0.25, 1) 0.35s both; }
+      .lost-word span:last-child { display: block; padding: 0.1em 0.08em 0.22em; color: transparent; -webkit-background-clip: text; background-clip: text; background-image: conic-gradient(color-mix(in oklab, var(--accent-kiwido) 78%, var(--color-text-primary)), color-mix(in oklab, var(--accent-upcoming-5) 78%, var(--color-text-primary)), color-mix(in oklab, var(--accent-upcoming-4) 78%, var(--color-text-primary)), color-mix(in oklab, var(--accent-upcoming-7) 78%, var(--color-text-primary)), color-mix(in oklab, var(--accent-upcoming-3) 78%, var(--color-text-primary)), color-mix(in oklab, var(--accent-upcoming-2) 78%, var(--color-text-primary)), color-mix(in oklab, var(--accent-upcoming-6) 78%, var(--color-text-primary)), color-mix(in oklab, var(--accent-upcoming-1) 78%, var(--color-text-primary)), color-mix(in oklab, var(--accent-kiwido) 78%, var(--color-text-primary))); }
+      @keyframes lost-tilt { 0%, 100% { transform: none; } 35%, 62% { transform: translateY(0.03em) rotate(-7deg); } }
+      .lost-say { margin: 0; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.35; text-wrap: balance; color: var(--color-text-primary); }
+      .lost-go { margin-top: 1.25rem; display: inline-flex; align-items: center; min-block-size: 2.75rem; padding: 0.4rem 1.1rem; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-border-strong); font-weight: 500; color: var(--color-text-primary); text-decoration: none; }
+      .lost-go:hover { background: color-mix(in oklab, var(--color-text-primary) 6%, transparent); }
+    </style>
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <main id="main" class="lost">
+      <a class="lost-mark" href="/">
+        <span class="visually-hidden">Studio Spreza</span>
+        <svg class="brand-mark" viewBox="0 0 1510 1061" aria-hidden="true" focusable="false"><use href="/assets/spreza-mark.svg#spreza-mark" /></svg>
+      </a>
+      <div class="lost-wheel">
+        <div class="lost-petals" aria-hidden="true"><i style="--i: 0; --tint: var(--accent-kiwido)"></i><i style="--i: 1; --tint: var(--accent-upcoming-5)"></i><i style="--i: 2; --tint: var(--accent-upcoming-4)"></i><i style="--i: 3; --tint: var(--accent-upcoming-7)"></i><i style="--i: 4; --tint: var(--accent-upcoming-3)"></i><i style="--i: 5; --tint: var(--accent-upcoming-2)"></i><i style="--i: 6; --tint: var(--accent-upcoming-6)"></i><i style="--i: 7; --tint: var(--accent-upcoming-1)"></i></div>
+        <h1 class="lost-word"><span class="visually-hidden">Page not found</span><span aria-hidden="true">hmm</span></h1>
+      </div>
+      <p class="lost-say">There's nothing at this address.</p>
+      <a class="lost-go" href="/">Go to the home page</a>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span class="footer-brand">© Studio Spreza</span>
+        <nav class="footer-links" aria-label="Support and privacy">
+          <a href="/support/">Support</a>
+          <a href="/privacy/kiwido/">Kiwido privacy</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
