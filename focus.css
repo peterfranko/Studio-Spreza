@@ -1,6 +1,7 @@
 
 
 .grain { z-index: 11; }
+html::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--color-surface-base); }
 html.fx-live { overflow-anchor: none; }
 .fx-probe { position: absolute; top: 0; inline-size: 0; block-size: 100svh; visibility: hidden; }
 .fx-a { position: relative; }

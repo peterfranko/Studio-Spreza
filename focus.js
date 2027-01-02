@@ -33,13 +33,21 @@
   /* ---- Scroll: every scene is a stop ----
      The picture stays locked to the scroll. When a scroll ends between two pinned scenes the page
      glides on to the one the reader was heading for: one nudge, one scene, and nothing rests half in focus. Any wheel, touch or key takes over at once. */
-  var stops = [], marks = [], glide = null, armed = 0, touching = false, way = 1, lastY = window.scrollY, ends = "onscrollend" in window;
+  var stops = [], marks = [], glide = null, armed = 0, touching = false, way = 1, lastY = window.scrollY, ends = "onscrollend" in window, past = false;
   var KX = 0, KY = 0, SILL = 0, rise = 0, hint = 0, eye = window.visualViewport;
   function zoomed() { return !!eye && eye.scale > 1.02; } /* pinched in, the page is theirs to pan: nothing here snaps, glides or jumps */
   function layoutTop() { return zoomed() ? eye.pageTop - eye.offsetTop : window.scrollY; } /* Safari counts panning inside a zoom as scrolling. The scene must not. */
   function jump(y) { window.scrollTo({ top: y, behavior: "instant" }); }
   function go(y) { glide = { y: window.scrollY, to: y, v: glide ? glide.v : 0, t: performance.now() }; }
   function under(y) { var n = 0; while (n + 1 < stops.length && stops[n + 1] <= y) n++; return n; }
+  /* A phone's toolbar gives the page two ends, about 40px apart. The last stop waits at the nearer one, which a flick can land on
+     whatever the toolbar does on the way, and moves to the page's own end once the reader has pulled past it. Left where it was,
+     Safari yanked the page back down after every bounce, with the footer's links under the toolbar. */
+  function seat(fresh) {
+    var n = stops.length - 1, y = window.scrollY, was = past; if (!marks[n] || zoomed()) return;
+    past = y > stops[n] + 1 || (past && y > (stops[n] + stops[n - 1]) / 2);
+    if (fresh || past !== was) marks[n].style.top = (past ? a.offsetHeight - 1 : stops[n]).toFixed(1) + "px";
+  }
   function settle() {
     var y = window.scrollY, n = under(y + 0.5), lo = stops[n], hi = stops[n + 1];
     if (!live || touch || zoomed() || held !== null || hi === undefined || y - lo < 1.5) return;
@@ -71,6 +79,7 @@
     if (touch) stops.forEach(function (v, n) { /* a flick would coast past several scenes, so on touch the browser's own snapping stops at every one */
       var m = marks[n] || (marks[n] = a.appendChild(document.createElement("i"))); m.className = "fx-mark"; m.style.top = v.toFixed(1) + "px";
     });
+    seat(true);
     stage.style.setProperty("--out", 0);
     var w = mark.clientWidth || mark.getBoundingClientRect().width, s = stage.getBoundingClientRect();
     var spot = function (el) { var r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, s: r.width }; };
@@ -101,7 +110,7 @@
     }
   }
   function ink() { /* one colour wheel runs through all three letters, centred where the petals turn */
-    if (live) { R = Math.min((innerHeight - headH - footH) * 0.92, W * 0.95) / 3.44; [end, sky].forEach(function (el) { el.style.setProperty("--hey", (R * 1.06).toFixed(1) + "px"); }); }
+    if (live) { R = Math.min((H - headH - footH) * 0.92, W * 0.95) / 3.44; [end, sky].forEach(function (el) { el.style.setProperty("--hey", (R * 1.06).toFixed(1) + "px"); }); }
     letters.forEach(function (l) {
       l.style.setProperty("--x", (mail.offsetWidth / 2 - l.offsetLeft).toFixed(1) + "px");
       l.style.setProperty("--y", (mail.offsetHeight / 2 - l.offsetTop).toFixed(1) + "px");
@@ -145,7 +154,7 @@
     mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
     wind += ((blown ? 1 : 0) - wind) * (1 - Math.exp(-dt / 0.2)); spin += dt * wind * 0.8;
     if (!blown) spin += (Math.ceil(spin / seg - 0.1) * seg - spin) * (1 - Math.exp(-dt * 1.8)) * (1 - wind); /* it turns when stirred, then clicks to rest so its names hold still */
-    var sway = spin + 0.03 * Math.sin(t * 0.4), cx = W / 2 + mx * g * 7, cy = headH + (V - headH - footH) / 2 - stage.getBoundingClientRect().top + my * g * 7;
+    var sway = spin + 0.03 * Math.sin(t * 0.4), cx = W / 2 + mx * g * 7, cy = stage.clientHeight - V + headH + (V - headH - footH) / 2 + my * g * 7; /* where the page comes to rest. Never measured off the scroll: that lands a frame late, and the wheel shakes in every bounce. */
     sky.classList.toggle("is-wheel", g > 0.95);
     end.classList.toggle("is-live", e > 0.6); if (nav) nav.classList.toggle("is-live", e > 0.6);
     if (e > 0.45) end.classList.add("is-here"); else if (e < 0.05) end.classList.remove("is-here");
@@ -243,7 +252,7 @@
   window.addEventListener("scroll", function () {
     var y = window.scrollY, now = performance.now();
     if (!glide && Math.abs(y - lastY) > 0.5) way = y > lastY ? 1 : -1;
-    lastY = y; if (!glide) armed = ends ? 0 : now + 140;
+    seat(); lastY = y; if (!glide) armed = ends ? 0 : now + 140;
     if (now - drawn > 60) draw(now);
   }, { passive: true });
   window.addEventListener("scrollend", function () { if (!glide) armed = performance.now() + 30; });
